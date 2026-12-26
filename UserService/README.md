@@ -179,11 +179,24 @@ docker compose logs -f user-service
 
 # Smoke test
 curl http://localhost:8181/hello/say/World/2
+```
 
-# Stop containers (keep MySQL data)
+### 4. Stopping the application
+
+```bash
+# Stop only user-service (keeps MySQL and phpMyAdmin running, frees port 8181)
+docker compose stop user-service
+
+# Start it back up later
+docker compose start user-service
+
+# Stop all containers without removing them
+docker compose stop
+
+# Stop and remove all containers (keeps MySQL data volume)
 docker compose down
 
-# Stop containers and wipe MySQL data volume
+# Stop and remove all containers AND wipe MySQL data volume
 docker compose down -v
 ```
 
@@ -230,6 +243,21 @@ export USER_SERVICE_DB_PASSWORD=user_svc_password
 ```
 
 The service listens on `http://localhost:8181`.
+
+### Stopping the local application
+
+- Press `Ctrl + C` in the terminal running `spring-boot:run`.
+- If port `8181` is still in use:
+  - **PowerShell (Windows):**
+    ```powershell
+    Get-NetTCPConnection -LocalPort 8181 | Select-Object -ExpandProperty OwningProcess
+    Stop-Process -Id <PID> -Force
+    ```
+  - **Bash (Linux/macOS):**
+    ```bash
+    lsof -i :8181
+    kill -9 <PID>
+    ```
 
 ---
 
